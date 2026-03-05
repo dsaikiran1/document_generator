@@ -1,0 +1,16 @@
+stages:
+  - review
+
+ai_code_review:
+  stage: review
+  image: python:3.9
+  only:
+    - merge_requests
+  script:
+    - pip install python-gitlab google-generativeai python-dotenv
+    - python stage3_integrated_automated.py
+  variables:
+    # We will set these in the GitLab UI, not in the file!
+    GITLAB_TOKEN: $GITLAB_TOKEN
+    GEMINI_API_KEY: $GEMINI_API_KEY
+    GITLAB_PROJECT_ID: $CI_PROJECT_ID
