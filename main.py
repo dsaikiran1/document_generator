@@ -2,28 +2,53 @@ import os
 from dotenv import load_dotenv
 from google import genai
 
-# 1. Load the hidden .env file
 load_dotenv()
-api_key = os.getenv("GEMINI_API_KEY")
+client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
-if not api_key:
-    print("❌ Error: GEMINI_API_KEY not found in .env file!")
-    exit()
+def document_code(file_path):
+    # 1. Read the code
+    with open(file_path, "r",encoding='utf-8') as f:
+        code_content = f.read()
 
-# 2. Initialize the Gemini Client
-client = genai.Client(api_key=api_key)
+    # 2. The High-Level Prompt
+    # Note: We use triple quotes for the prompt to keep it readable
+    prompt = f"""
+    You are a Staff Technical Writer. Analyze the provided Python code and generate a high-quality Markdown README.
+    
+    Structure the response exactly as follows:
+    #  Module Overview
+    (A concise explanation of the code's purpose)
 
-def verify_connection():
-    print("🛰️ Connecting to Gemini 2.5 Flash...")
-    try:
-        # Simple test prompt
-        response = client.models.generate_content(
-            model="gemini-2.5-flash",
-            contents="Say 'System Online' if you can read this."
-        )
-        print(f"✅ Response: {response.text}")
-    except Exception as e:
-        print(f"❌ Connection Failed: {e}")
+    ##  Architecture & Logic
+    (Explain how the classes and functions interact)
+
+    ##  API Reference
+    | Entity | Type | Description |
+    | :--- | :--- | :--- |
+    (List functions and classes here)
+
+    ##  Logic Flow (Mermaid)
+    ```mermaid
+    (Generate a Mermaid.js flowchart representing the code logic)
+    ```
+
+    CODE TO ANALYZE:
+    {code_content}
+    """
+
+    print(f" Analyzing {file_path}...")
+    response = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=prompt
+    )
+    
+    return response.text
 
 if __name__ == "__main__":
-    verify_connection()
+    doc_output = document_code("sample_code.py")
+    
+    # Save the output to a file
+    with open("GENERATED_DOCS.md", "w") as f:
+        f.write(doc_output)
+    
+    print("✨ Documentation generated! Open 'GENERATED_DOCS.md' to see the result.")
