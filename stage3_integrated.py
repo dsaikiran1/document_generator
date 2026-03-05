@@ -76,4 +76,8 @@ if __name__ == "__main__":
     if mr_id:
         analyze_mr(mr_id)
     else:
-        print("This script is running outside of a Merge Request pipeline.")
+        mr_id = input("Enter the Merge Request IID (the number after the !): ")
+        if mr_id:
+            analyze_mr(mr_id)
+        else:
+            print("This script is running outside of a Merge Request pipeline.")

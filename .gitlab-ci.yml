@@ -14,11 +14,7 @@ ai_code_review:
     GITLAB_TOKEN: $GITLAB_TOKEN
     GEMINI_API_KEY: $GEMINI_API_KEY
     GITLAB_PROJECT_ID: $CI_PROJECT_ID
-  rules:
-    # This is the most important part! 
-    # It tells GitLab to only run this when a Merge Request is active.
-    # This is what "shares" the MR ID with your Python script.
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  
 
 
     
